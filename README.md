@@ -11,6 +11,7 @@ score-compose init --provisioners https://raw.githubusercontent.com/score-spec/c
 
 | File | Type | Class | Params | Outputs | Description
 | ---- | ---- | ----- | ------ | ------- | -----------
+| 10-azurite-azure-blob.provisioners.yaml                 | `azure-blob`                | (any)   | `container`                             | `connection_string`, `account_name`, `account_key`, `blob_endpoint`, `container` | Runs the [Azurite Blob service](azure-blob/score-compose/README.md) for local development.
 | 10-redis-dapr-pubsub.provisioners.yaml                  | `dapr-pubsub`               | (any)   | (none)                                  | `name`                    | Generates a Dapr PubSub `Component` pointing to a Redis `Service`.
 | 10-redis-dapr-state-store.provisioners.yaml             | `dapr-state-store`          | (any)   | (none)                                  | `name`                    | Generates a Dapr StateStore `Component` pointing to a Redis `Service`.
 | 10-dapr-subscription.provisioners.yaml                  | `dapr-subscription`         | (any)   | `pubsub`, `topic`                       | `name`, `topic`           | Generates a Dapr `Subscription` on a given Topic and `PubSub`.
