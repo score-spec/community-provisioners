@@ -1,0 +1,49 @@
+- uri: template://community-provisioners/azurite-azure-blob
+  type: azure-blob
+  description: Runs the Azurite Blob service for local development.
+  supported_params:
+    - container
+  init: |
+    blobPort: 10000
+    # Azurite's public development account, not an Azure Storage credential.
+    # https://learn.microsoft.com/azure/storage/common/storage-use-azurite#well-known-storage-account-and-key
+    accountName: devstoreaccount1
+    accountKey: "Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=="
+    randomServiceName: azurite-{{ randAlphaNum 6 | lower }}
+    defaultContainer: blob-{{ randAlphaNum 6 | lower }}
+  state: |
+    serviceName: {{ dig "serviceName" .Init.randomServiceName .State | quote }}
+    defaultContainer: {{ dig "defaultContainer" .Init.defaultContainer .State | quote }}
+  outputs: |
+    {{ $endpoint := printf "http://%s:%v/%s" .State.serviceName .Init.blobPort .Init.accountName }}
+    connection_string: "DefaultEndpointsProtocol=http;AccountName={{ .Init.accountName }};AccountKey={{ .Init.accountKey }};BlobEndpoint={{ $endpoint }};"
+    account_name: {{ .Init.accountName | quote }}
+    account_key: {{ .Init.accountKey | quote }}
+    blob_endpoint: {{ $endpoint | quote }}
+    container: {{ .Params.container | default .State.defaultContainer | quote }}
+  expected_outputs:
+    - connection_string
+    - account_name
+    - account_key
+    - blob_endpoint
+    - container
+  volumes: |
+    {{ .State.serviceName }}-data:
+      driver: local
+      labels:
+        dev.score.compose.res.uid: {{ .Uid }}
+  services: |
+    {{ .State.serviceName }}:
+      labels:
+        dev.score.compose.res.uid: {{ .Uid }}
+      image: mcr.microsoft.com/azure-storage/azurite:3.38.0
+      command: ["azurite-blob", "--blobHost", "0.0.0.0", "--blobPort", "{{ .Init.blobPort }}", "--location", "/data"]
+      volumes:
+        - type: volume
+          source: {{ .State.serviceName }}-data
+          target: /data
+      healthcheck:
+        test: ["CMD", "node", "-e", "require('net').connect({{ .Init.blobPort }}, '127.0.0.1').end()"]
+        interval: 2s
+        timeout: 2s
+        retries: 15
