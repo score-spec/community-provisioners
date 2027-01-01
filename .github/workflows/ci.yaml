@@ -10,8 +10,12 @@ jobs:
   test-provisioners:
     runs-on: ubuntu-latest
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: set up docker-model-plugin (for llm-model)
         run: |
           # Add Docker's official GPG key:
@@ -33,12 +37,12 @@ jobs:
       - name: setup-kind-cluster
         run: |
           .scripts/setup-kind-cluster.sh
-      - uses: score-spec/setup-score@9ce358a6641972930fbf1c91d93185fec520f7e4 # v3.1.8
+      - uses: score-spec/setup-score@5fe189d5b1bcb5f9efd9fb35a0e99e479c0a810c # v3.2.8
         with:
           file: score-compose
           version: latest
           token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: score-spec/setup-score@9ce358a6641972930fbf1c91d93185fec520f7e4 # v3.1.8
+      - uses: score-spec/setup-score@5fe189d5b1bcb5f9efd9fb35a0e99e479c0a810c # v3.2.8
         with:
           file: score-k8s
           version: latest
